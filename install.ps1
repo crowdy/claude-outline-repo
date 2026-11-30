@@ -3,7 +3,7 @@
   Install the Outline tools for Claude Code on Windows.
 
 .DESCRIPTION
-  - Copies bin\* to %USERPROFILE%\.local\bin and adds that folder to the user PATH
+  - Copies bin\*.ps1 and bin\*.cmd (no Python needed) to %USERPROFILE%\.local\bin and adds that folder to the user PATH
   - Saves the Outline URL and API key under %USERPROFILE%\.config\outline
   - Copies the outline-sync skill to %USERPROFILE%\.claude\skills\outline-sync
   - With -RegisterMcp, registers the Outline MCP server in Claude Code
@@ -25,27 +25,13 @@ $SkillDst = Join-Path $HOME '.claude\skills\outline-sync'
 
 function Step($msg) { Write-Host "==> $msg" -ForegroundColor Cyan }
 
-# 1. Python 3 (the "py" launcher or a real python.exe, not the Store alias)
-Step 'Checking Python 3'
-$python = $null
-foreach ($cand in @('py', 'python')) {
-  if (Get-Command $cand -ErrorAction SilentlyContinue) {
-    try {
-      $args3 = @(); if ($cand -eq 'py') { $args3 = @('-3') }
-      $ver = & $cand @args3 --version 2>&1
-      if ("$ver" -match 'Python 3\.') { $python = $cand; Write-Host "    found: $ver ($cand)"; break }
-    } catch { }
-  }
-}
-if (-not $python) {
-  throw 'Python 3 was not found. Install it from https://www.python.org/ (check "Add python.exe to PATH") and run this script again.'
-}
-
-# 2. Copy the tools
+# 1-2. Copy the tools (PowerShell versions + .cmd launchers; no Python needed)
 Step "Copying tools to $Bin"
 New-Item -ItemType Directory -Force -Path $Bin | Out-Null
-Copy-Item -Force (Join-Path $Repo 'bin\*') $Bin
-Get-ChildItem (Join-Path $Repo 'bin') | ForEach-Object { Write-Host "    $($_.Name)" }
+Get-ChildItem (Join-Path $Repo 'bin') -File | Where-Object { $_.Extension -in '.ps1', '.cmd' } | ForEach-Object {
+  Copy-Item -Force $_.FullName $Bin
+  Write-Host "    $($_.Name)"
+}
 
 # 3. Add to the user PATH (takes effect in new terminals)
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')

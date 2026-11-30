@@ -17,5 +17,5 @@ key_file = Path(os.environ.get("OUTLINE_API_KEY_FILE",
                                Path.home() / ".config" / "outline" / "api-key"))
 if not key_file.exists():
     sys.exit(f"API key file not found: {key_file}")
-key = key_file.read_text(encoding="utf-8").strip()
+key = key_file.read_text(encoding="utf-8-sig").strip()
 print(json.dumps({"Authorization": "Bearer " + key}))

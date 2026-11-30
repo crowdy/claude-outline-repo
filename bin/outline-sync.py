@@ -37,7 +37,7 @@ CONF_DIR = Path.home() / ".config" / "outline"
 def outline_url():
     url = os.environ.get("OUTLINE_URL")
     if not url and (CONF_DIR / "url").exists():
-        url = (CONF_DIR / "url").read_text(encoding="utf-8").strip()
+        url = (CONF_DIR / "url").read_text(encoding="utf-8-sig").strip()
     if not url:
         sys.exit("Outline URL is not set. Put it in ~/.config/outline/url "
                  "(e.g. https://docs.example.com) or set OUTLINE_URL.")
@@ -48,7 +48,7 @@ def api_key():
     key_file = Path(os.environ.get("OUTLINE_API_KEY_FILE", CONF_DIR / "api-key"))
     if not key_file.exists():
         sys.exit(f"API key file not found: {key_file}")
-    return key_file.read_text(encoding="utf-8").strip()
+    return key_file.read_text(encoding="utf-8-sig").strip()
 
 
 def make_api():
@@ -76,7 +76,7 @@ def make_api():
 
 
 def parse(md):
-    lines = md.read_text(encoding="utf-8").splitlines()
+    lines = md.read_text(encoding="utf-8-sig").splitlines()
     if not lines or not lines[0].startswith("# "):
         sys.exit(f"{md}: the first line must be '# Title'")
     title = lines[0][2:].strip()
@@ -105,8 +105,8 @@ def main():
     map_file = root / ".outline-map.json"
     if not meta_file.exists():
         sys.exit(f"{meta_file} not found. Create it with {{\"name\": \"<collection name>\"}}.")
-    meta = json.loads(meta_file.read_text(encoding="utf-8"))
-    mp = json.loads(map_file.read_text(encoding="utf-8")) if map_file.exists() else {}
+    meta = json.loads(meta_file.read_text(encoding="utf-8-sig"))
+    mp = json.loads(map_file.read_text(encoding="utf-8-sig")) if map_file.exists() else {}
     api = None if a.dry_run else make_api()
 
     def save_map():

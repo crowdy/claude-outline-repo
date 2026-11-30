@@ -1,9 +1,4 @@
 @echo off
-rem Windows launcher for outline-sync.py (same folder). Prefers the "py" launcher.
-where py >nul 2>nul
-if %errorlevel%==0 (
-  py -3 "%~dp0outline-sync.py" %*
-) else (
-  python "%~dp0outline-sync.py" %*
-)
+rem Windows launcher for outline-sync.ps1 (same folder). Uses Windows PowerShell; no Python needed.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0outline-sync.ps1" %*
 exit /b %errorlevel%

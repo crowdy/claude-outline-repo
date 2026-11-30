@@ -14,12 +14,19 @@ Claude Code と [Outline](https://www.getoutline.com/)（セルフホスト可�
 |---|---|
 | `bin/outline-sync.py` | ローカルのフォルダを Outline のコレクションに反映する（作成・更新・並べ替え） |
 | `bin/outline-mcp-headers.py` | Claude Code の MCP 接続用に、APIキーから認証ヘッダーを出力する |
-| `bin/*.cmd` | Windows 用の起動ファイル |
+| `bin/outline-sync.ps1` / `bin/outline-mcp-headers.ps1` | 上記の PowerShell 版（Windows 用。Python 不要） |
+| `bin/*.cmd` | Windows 用の起動ファイル（PowerShell 版を呼び出す） |
 | `skills/outline-sync/SKILL.md` | Claude Code 用の Skill（「Outlineにアップして」で outline-sync を使う） |
 | `install.ps1` / `install.sh` | インストーラー（Windows / Linux・macOS） |
 | `examples/sample-collection/` | フォルダ構成のサンプル |
 
-必要なもの：Python 3.8 以上（標準ライブラリのみ使用）、Outline の API キー、Claude Code（MCP・Skill を使う場合）。
+必要なもの：
+
+* Windows：PowerShell（Windows 標準の 5.1 で可。Python は不要）
+* Linux・macOS：Python 3.8 以上（標準ライブラリのみ使用）
+* 共通：Outline の API キー、Claude Code（MCP・Skill を使う場合）
+
+Python 版と PowerShell 版は同じ `.outline-map.json` 形式を使うので、同じフォルダを Windows と Linux の両方から同期できます。
 
 ## インストール
 
@@ -96,7 +103,7 @@ Skill をインストールしておけば、Claude Code に「この原稿を O
 ## 注意
 
 * 同期は「ローカル → Outline」の一方向です。Outline からローカルへの取り込み（outline-pull）は今後追加予定です
-* Windows 版のインストーラーは、PowerShell 5.1 と 7 での利用を想定しています
+* Windows 版（インストーラーと PowerShell 版ツール）は、PowerShell 5.1 と 7 での利用を想定しています
 
 ## ライセンス
 
