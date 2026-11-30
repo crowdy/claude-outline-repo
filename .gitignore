@@ -1,0 +1,6 @@
+# Never commit these
+.outline-map.json
+api-key
+url
+__pycache__/
+*.pyc
