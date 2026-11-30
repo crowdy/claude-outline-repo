@@ -20,17 +20,31 @@ Claude Code と [Outline](https://www.getoutline.com/)（セルフホスト可�
 | `install.ps1` / `install.sh` | インストーラー（Windows / Linux・macOS） |
 | `examples/sample-collection/` | フォルダ構成のサンプル |
 
-必要なもの：
+Python 版と PowerShell 版は同じ `.outline-map.json` 形式を使うので、同じフォルダを Windows・Linux・macOS のどこからでも同期できます。
 
-* Windows：PowerShell（Windows 標準の 5.1 で可。Python は不要）
-* Linux・macOS：Python 3.8 以上（標準ライブラリのみ使用）
-* 共通：Outline の API キー、Claude Code（MCP・Skill を使う場合）
+## 事前準備（共通）
 
-Python 版と PowerShell 版は同じ `.outline-map.json` 形式を使うので、同じフォルダを Windows と Linux の両方から同期できます。
+### API キー
 
-## インストール
+Outline の「設定 → API & Apps」でキーを作成します。**スコープ（Scopes）は空欄**にしてください。スコープを指定すると、範囲外の機能の MCP ツールが Claude Code から見えなくなります。
 
-### Windows
+キーはインストーラーの実行中に入力します（画面には表示されません）。
+
+### Claude Code（任意）
+
+MCP 接続と Skill を使う場合は、先に Claude Code をインストールしておいてください。同期コマンド（outline-sync）だけなら不要です。
+
+## Windows
+
+### 必要なもの
+
+* PowerShell（Windows 標準の 5.1 で可。PowerShell 7 でも動きます）
+* Git
+* **Python は不要**です
+
+### インストール
+
+コマンドプロンプトまたは PowerShell で実行します。
 
 ```powershell
 git clone https://github.com/crowdy/claude-outline-repo.git
@@ -40,13 +54,53 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -OutlineUrl https://docs.
 
 インストーラーは次のことを行います。
 
-1. `bin\*` を `%USERPROFILE%\.local\bin` にコピーし、ユーザーの PATH に追加する（新しいターミナルから有効）
+1. `bin\*.ps1` と `bin\*.cmd` を `%USERPROFILE%\.local\bin` にコピーし、ユーザーの PATH に追加する
 2. Outline の URL を `%USERPROFILE%\.config\outline\url` に保存する
 3. API キーを入力させ、`%USERPROFILE%\.config\outline\api-key` に保存する（本人だけが読めるよう権限を設定）
 4. Skill を `%USERPROFILE%\.claude\skills\outline-sync` にコピーする
 5. `-RegisterMcp` を付けた場合、Claude Code に Outline の MCP サーバーを登録する
 
-### Linux / macOS
+| オプション | 内容 |
+|---|---|
+| `-OutlineUrl <URL>` | Outline の URL（省略すると入力を求められる。保存済みならそれを使う） |
+| `-RegisterMcp` | Claude Code に MCP サーバーを登録する |
+| `-SkipSkill` | Skill をコピーしない |
+
+**PATH の変更は新しいターミナルから有効になります。** インストール後はターミナルを開き直してください。
+
+MCP サーバーがすでに登録済みの場合は `MCP server outline already exists` と表示されますが、そのまま使えます。
+
+### 使い方
+
+```powershell
+outline-sync .\examples\sample-collection --dry-run   # 何も送らずに確認
+outline-sync C:\path\to\my-book --dry-run
+outline-sync C:\path\to\my-book
+outline-sync C:\path\to\my-book --force
+```
+
+`outline-sync` は `outline-sync.cmd` が PowerShell 版を呼び出します。コマンドプロンプトと PowerShell のどちらからでも使えます。
+
+### 更新
+
+```powershell
+cd claude-outline-repo
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+URL と API キーは保存済みのものがそのまま使われます。
+
+## Linux / macOS
+
+### 必要なもの
+
+* Python 3.8 以上（標準ライブラリのみ使用。追加のパッケージは不要）
+* Git
+
+**macOS の場合**：Python 3 は標準では入っていません。ターミナルで `python3 --version` を実行すると開発者ツールのインストールを求められるので、それに従ってください（`xcode-select --install` でも可）。Homebrew の Python（`brew install python`）でも動きます。
+
+### インストール
 
 ```sh
 git clone https://github.com/crowdy/claude-outline-repo.git
@@ -54,15 +108,48 @@ cd claude-outline-repo
 ./install.sh --url https://docs.example.com --register-mcp
 ```
 
-`~/.local/bin` に拡張子なしでコピーされます（`outline-sync`、`outline-mcp-headers`）。
+インストーラーは次のことを行います。
 
-### API キーについて
+1. `bin/*.py` を `~/.local/bin` に拡張子なしでコピーする（`outline-sync`、`outline-mcp-headers`）
+2. Outline の URL を `~/.config/outline/url` に保存する
+3. API キーを入力させ、`~/.config/outline/api-key` に保存する（権限 600）
+4. Skill を `~/.claude/skills/outline-sync` にコピーする
+5. `--register-mcp` を付けた場合、Claude Code に Outline の MCP サーバーを登録する
 
-Outline の「設定 → API & Apps」でキーを作成します。**スコープ（Scopes）は空欄**にしてください。スコープを指定すると、範囲外の機能の MCP ツールが Claude Code から見えなくなります。
+| オプション | 内容 |
+|---|---|
+| `--url <URL>` | Outline の URL（省略すると入力を求められる。保存済みならそれを使う） |
+| `--register-mcp` | Claude Code に MCP サーバーを登録する |
+| `--skip-skill` | Skill をコピーしない |
 
-## 使い方
+`~/.local/bin` が PATH に入っていない場合は、インストーラーが NOTE を表示します。シェルの設定ファイル（macOS は `~/.zshrc`、Linux は `~/.bashrc` など）に次の行を追加し、ターミナルを開き直してください。
 
-### フォルダ構成
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+MCP サーバーがすでに登録済みの場合、インストーラーは MCP 登録の手前までを済ませてエラーで止まります。それ以外のインストールは完了しているので、問題ありません。
+
+### 使い方
+
+```sh
+outline-sync ./examples/sample-collection --dry-run   # 何も送らずに確認
+outline-sync ~/my-book --dry-run
+outline-sync ~/my-book
+outline-sync ~/my-book --force
+```
+
+### 更新
+
+```sh
+cd claude-outline-repo
+git pull
+./install.sh
+```
+
+URL と API キーは保存済みのものがそのまま使われます。
+
+## 原稿フォルダの作り方（共通）
 
 ```
 my-book/
@@ -76,22 +163,34 @@ my-book/
 * ファイル名の順番が、Outline での並び順になります（`01-`、`02-` …）
 * 同じ名前のフォルダに入れたファイルが、子ドキュメントになります
 * 同期済みのファイルの名前は変えないでください。ファイルのパスで文書を管理しているため、名前を変えると新しい文書として作られます
+* 既存のコレクションに同期したい場合は、`.collection.json` に `"id"` を書いておきます。`"id"` がなければ `"name"` で新しいコレクションが作られます
 
-### コマンド
+## outline-sync の動き（共通）
 
-```sh
-outline-sync my-book --dry-run   # 何が起きるかを表示するだけ（何も送らない）
-outline-sync my-book             # 作成・更新・並べ替え
-outline-sync my-book --force     # Outline 上で編集された文書も上書きする
-```
+| オプション | 内容 |
+|---|---|
+| （なし） | 作成・更新・並べ替え |
+| `--dry-run` | 何が起きるかを表示するだけ（何も送らない） |
+| `--force` | Outline 上で編集された文書も上書きする |
 
 * 内容が変わっていないファイルは送りません
 * 最後の同期のあとに Outline 上で編集された文書は、上書きせずにスキップします（`--force` で上書き）
-* ローカルで削除したファイルは報告するだけで、Outline の文書は削除しません
+* ローカルで削除したファイルは `[orphan]` として報告するだけで、Outline の文書は削除しません
+* 同期の状態は原稿フォルダの `.outline-map.json` に保存されます。消すと、次の同期ですべて新しい文書として作られます
 
-### Claude Code から使う
+実行結果の例：
+
+```
+[create]    01-intro.md
+[update]    02-next.md
+done: created 1, updated 1, unchanged 5, skipped 0, moved 0
+```
+
+## Claude Code から使う（共通）
 
 Skill をインストールしておけば、Claude Code に「この原稿を Outline にアップして」と頼むだけで、dry-run → 同期の順で実行してくれます。
+
+MCP を登録しておけば、Outline 上の文書の検索・閲覧・コメントなども Claude Code から行えます。
 
 ## 設定
 
@@ -99,6 +198,8 @@ Skill をインストールしておけば、Claude Code に「この原稿を O
 |---|---|
 | Outline の URL | 環境変数 `OUTLINE_URL` → `~/.config/outline/url` |
 | API キー | 環境変数 `OUTLINE_API_KEY_FILE` が指すファイル → `~/.config/outline/api-key` |
+
+Windows では `~` は `%USERPROFILE%` です。
 
 ## 注意
 
